@@ -76,24 +76,28 @@ std::vector<std::size_t> Schedule::order_indices() const {
   if (out.size() == n) {
     return out;
   }
-  // Keep only the systems on a cycle: repeatedly drop remaining systems that have no remaining successor.
-  std::vector<bool> in(n, false);
-  for (std::size_t i = 0; i < n; ++i) {
-    in.at(i) = !done.at(i);
-  }
-  bool changed = true;
-  while (changed) {
-    changed = false;
-    for (std::size_t i = 0; i < n; ++i) {
-      if (in.at(i) && std::ranges::none_of(succ.at(i), [&](std::size_t j) { return in.at(j); })) {
-        in.at(i) = false;
-        changed = true;
+  // A system is on a cycle when it can be reached from itself. A system between two cycles is not.
+  const auto on_cycle = [&](std::size_t start) {
+    std::vector<bool> seen(n, false);
+    std::vector<std::size_t> pending{start};
+    while (!pending.empty()) {
+      const std::size_t i = pending.back();
+      pending.pop_back();
+      for (const std::size_t j : succ.at(i)) {
+        if (j == start) {
+          return true;
+        }
+        if (!seen.at(j)) {
+          seen.at(j) = true;
+          pending.push_back(j);
+        }
       }
     }
-  }
+    return false;
+  };
   std::string names;
   for (std::size_t i = 0; i < n; ++i) {
-    if (in.at(i)) {
+    if (!done.at(i) && on_cycle(i)) {
       names += names.empty() ? "" : ", ";
       names += entries_.at(i).name;
     }

@@ -351,6 +351,13 @@ TEST_CASE("schedule cycles and bad input throw ScheduleError", "[schedule]") {
     CHECK(what.find("gamma") != std::string::npos);
     CHECK(err.code() == "schedule");
   }
+  Schedule linked;
+  linked.add("a1", noop, SystemOrder{.before = {"a2"}, .after = {}});
+  linked.add("a2", noop, SystemOrder{.before = {"a1", "between"}, .after = {}});
+  linked.add("between", noop, SystemOrder{.before = {"b1"}, .after = {}});
+  linked.add("b1", noop, SystemOrder{.before = {"b2"}, .after = {}});
+  linked.add("b2", noop, SystemOrder{.before = {"b1"}, .after = {}});
+  CHECK_THROWS_WITH(linked.order(), Catch::Matchers::EndsWith(": a1, a2, b1, b2"));
   Schedule self;
   self.add("loop", noop, SystemOrder{.before = {"loop"}, .after = {}});
   CHECK_THROWS_AS(self.order(), ScheduleError);
