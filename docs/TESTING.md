@@ -7,30 +7,25 @@ cmake -P scripts/check.cmake -- tests   # Catch2 tests under llvm-cov
 cmake -P scripts/check.cmake            # every gate, as CI and the factory run it
 ```
 
+## Test files
+
+Tests live in `tests/`, linked into one Catch2 executable.
+
+- `tests/text_test.cpp`: unit tests of the public API. It covers creation and `get`/`has` (including the acceptance example), slot reuse with new generations, `add`/`remove` keeping other components, typed errors for stale handles and bad arguments, `each` with and without `without<>`, `chunks` span shape, `StructuralChangeError` inside `each` and `Commands` ordering and limits, move-only components, each component destroyed exactly once (a type that counts its lives), a throwing constructor leaving the world unchanged (`ThrowOnCopy`), `Schedule` ordering, cycles and invalid input, error message capping, and a hidden `[.][benchmark]` case that prints timings without asserting any.
+- `tests/text_properties_test.cpp`: a model-based property test that runs 10000 random create, destroy, add, remove and stale-handle operations, compared with a `std::map` model, for 100 fixed seeds, checking `size()`, `archetype_count()`, `alive()`, `get` and `query` counts.
+
+The file names keep the template's `text` names; the content is the library tests described above.
+
 ## Policy
 
-- Line coverage of the library (`include/` and `src/`, measured by llvm-cov) must stay
-  at or above 80 %; the gate fails below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`CHECK_THROWS_MATCHES`) and their messages.
-- Property tests draw inputs with Catch2 generators (`GENERATE(take(200, random(...)))`) and
-  state invariants such as idempotence or round trips; the test run fixes the random seed.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Line coverage of the library (`include/` and `src/`, measured by llvm-cov) is checked by the gate against the threshold set in `scripts/check.cmake`.
+- Tests exercise the public API and assert returned values, thrown exception types and error codes.
+- Tests are deterministic: the property test uses fixed seeds, and the suite uses no network and no wall clock for assertions.
 
 ## Tiers
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test case with
-  `[conformance]` (`TEST_CASE("name", "[conformance]")`); the local run filters the tag out
-  (`~[conformance]`) unless `FABRICA_CI=1`, while the lint gate always compiles it. The CI
-  `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed by the
-  optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned
-  SHA-256), and tests `SKIP()` cleanly when their tool is missing.
+No test is currently tagged `[conformance]`; all tests run in the local tier.
 
 ## Layout
 
-Tests live in `tests/`, one `*_test.cpp` file per area, all linked into one Catch2 executable.
-Fixtures and golden files go in `tests/fixtures/` (never compiled); tests open them relative to
-the repository root, the working directory of the test run.
+Tests live in `tests/`, one `*_test.cpp` file per area. Fixtures and golden files go in `tests/fixtures/` (none exist yet); tests open them relative to the repository root.

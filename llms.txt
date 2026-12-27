@@ -1,16 +1,15 @@
 # ecs-lite
 
-> Archetype-based entity component system in C++20 with typed queries, deferred changes and stable entity handles, without macros C++20 library `ecs-lite`, namespace `trysac::ecs_lite`, CMake target
-> `trysac::ecs_lite`, MIT licensed, standard library only.
+> Archetype-based entity component system in C++20 with typed queries, deferred changes and stable entity handles, without macros. C++20 library `ecs-lite`, namespace `trysac::ecs_lite`, CMake target `trysac::ecs_lite`, MIT licensed, standard library only.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [README](README.md): problem, install, usage example, API summary, errors, limits
+- [Architecture](docs/ARCHITECTURE.md): data layout, safety rules, queries, schedule
 - [Testing](docs/TESTING.md): how to run and extend the tests
+- [Security](docs/SECURITY.md): threat model and limits
 
 ## Optional
 
 - [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Project](docs/PROJECT.md): objective, scope, timeline
