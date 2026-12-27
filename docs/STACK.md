@@ -8,7 +8,7 @@
 | clang (LLVM 23) | One toolchain for the compiler (`-Wall -Wextra -Wpedantic -Werror`), clang-format, clang-tidy and llvm-cov. |
 | clang-format | Google style at 120 columns, applied and checked on every C++ file. |
 | clang-tidy | A curated check set (bugprone, cert, clang-analyzer, cppcoreguidelines, modernize, performance, readability); every finding is an error. |
-| Catch2 v3 | Test cases, matchers and generators (the property tests) in one framework. |
+| Catch2 v3 | Test cases, matchers and generators in one framework. |
 | llvm-cov | Source-based line coverage of the library; the gate reads its JSON summary. |
 | Doxygen | Fails on any undocumented public declaration; generates no output. |
 | vcpkg (manifest mode) | `builtin-baseline` pins every port, an exact override pins each direct dependency, CMake finds them through the toolchain file. |
